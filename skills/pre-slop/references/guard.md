@@ -13,17 +13,20 @@ Use this protocol whenever the task includes implementing user-facing source. [C
 Run from the project root. Use the same root for project configuration and relative paths. Pass the proposed patch on standard input with a quoted heredoc. For example, the following demonstrates a dry run using a fictitious file.
 
 ```sh
-python3 "$GUARD" check <<'PATCH'
+python3 "$GUARD" check \
+  <<'PATCH'
 *** Begin Patch
 *** Add File: example.html
-+<img src="orchard.png" alt="Apple trees in bloom">
++<img src="orchard.png"
++  alt=
++  "Apple trees in bloom">
 *** End Patch
 PATCH
 ```
 
 Use **apply** in place of **check** for the real edit. It previews the patch on disposable copies, runs the pinned detector against the entire before and after files, and rejects new missing alt, disabled zoom and lazy plus high priority conflicts. It rechecks the input files before applying. No target is changed on a detector rejection. Review other findings, project ignores and scoped exceptions. A zero exit with applied true confirms the write. Exit 2 means revise and retry. Exit 1 means inspect the error and working tree. Never assume a multi-file I/O failure was atomic.
 
-This path requires Python 3, Node 20+ and the apply_patch command. It supports UTF-8 LF patches up to 8 MiB, one Add or Update per regular file, using project-relative paths. Keep unrelated files, moves and deletes separate. If the preferred command is unavailable, stage the full proposed source separately and run the verified detector on it before promoting an identical checked candidate. Check image loading conflicts separately in that fallback. Where no detector can run, perform an explicit pre-edit review, describe the missing enforcement and never call that an automated pass.
+This path requires Python 3.10+, Node 20+ and the apply_patch command. It supports UTF-8 LF patches up to 8 MiB, one Add or Update per regular file, using project-relative paths. Keep unrelated files, moves and deletes separate. If the preferred command is unavailable, stage the full proposed source separately and run the verified detector on it before promoting an identical checked candidate. Check image loading conflicts separately in that fallback. Where no detector can run, perform an explicit pre-edit review, describe the missing enforcement and never call that an automated pass.
 
 After each component and at completion run the full relevant checks in [the tool guide](tools.md). The guard applies to edits routed through it. It cannot intercept arbitrary writes from other tools or people.
 
