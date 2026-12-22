@@ -2,6 +2,10 @@
 
 Apply [Pre-Slop](https://github.com/sklundy/pre-slop) from the first design decision. Use the fixes from [Unslop Anything](https://github.com/erkamyaman/unslop-anything) by Erkam Yaman ([@erkamyaman](https://github.com/erkamyaman)) to decide what to write first. Aim for **24/24 on the first working build**.
 
+### Set up new projects
+
+After scaffolding an owned project, use the [project installer](skills/pre-slop/scripts/bootstrap.py) from the new project root. Preview the changes and apply them within the authorized scope. Use the checked build before the first preview and each deployment. Verify that defective output stops packaging. Preserve existing project controls. Report any paths that bypass the checks.
+
 ### Before generating code or copy
 
 Read the project instructions, design system, `.unslop-anything/chart.md`, pinned rules and applicable platform guides where available. With Pre-Slop installed, follow its setup and run `guard.py plan` on the intended paths before creating files. Otherwise use the [prevention guide](https://github.com/sklundy/pre-slop/blob/main/skills/pre-slop/references/prevention.md) and this checklist manually.

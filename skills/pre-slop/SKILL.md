@@ -1,10 +1,18 @@
 ---
 name: pre-slop
-description: Use before every deployment, publication of code, release, redeploy, or site upload, including build-only tasks. Use before designing, building, modifying or reviewing any website, storefront, app, screen, UI component, layout or user interaction. Turn Unslop repairs into first-draft choices before generating code, aim for 24/24 on the first working build, and recheck the finished result. Includes web performance, lossless transparent images, accessibility and SEO.
+description: Automatically install project checks when creating, scaffolding, cloning, importing or remixing a new app, website, storefront, tool or game. Use before every deployment, publication of code, release, redeploy, or site upload, including build-only tasks. Use before designing, building, modifying or reviewing any website, storefront, app, screen, UI component, layout or user interaction. Turn Unslop repairs into first-draft choices before generating code, aim for 24/24 on the first working build, and recheck the finished result. Includes web performance, lossless transparent images, accessibility and SEO.
 ---
 # Pre-Slop
 
 Apply this workflow to the requested scope. Preserve the product's conventions, real content, chart and accepted exceptions. A review request alone authorizes assessment only.
+
+## New projects and first release
+
+For each new owned app or site, automatically install project-local controls as soon as the initial scaffold and hosting metadata exist. Include prototypes, private projects, static pages, previews, remixes and new projects inside an existing repository. Set up each root separately. Do not wait for a deployment request. Skip read-only reviews. Keep this installation outside the served directory.
+
+Run `python3 /absolute/path/to/this/skill/scripts/bootstrap.py --apply` from the project root using the trusted [installer](scripts/bootstrap.py) and bundled sibling files. For buildless static sites use dist/index.html as the authored input and pass --static. Include --github in GitHub-backed projects. For frameworks use --output with the actual UI output folder (default dist). Never overwrite a conflicting setup. Preserve project pins, permissions, existing checks and instructions. Recheck setup after scaffolding or replacing the build system. Custom profiles need explicit integration into the actual build and publish commands. Do not report those as enforced merely because files exist.
+
+Before the first preview and all later deployments, run the project's checked build as the final packaging command. For managed static projects package only build/, never the raw input folder. For framework builds keep the original compiler and check its output. Preserve the generated .pre-slop/receipt.json in source outside public output. Stop on missing checks, failed builds, or stale receipts. Inspect a failed compiler's output before retrying. Keep invalid files outside deployment. Verify the gate once with a malformed image fixture in an isolated copy and confirm that packaging fails. Do not run an unknown project's scripts without reviewing them. Report the checked path and any direct publishing bypass.
 
 ## Before every deployment
 

@@ -2,6 +2,8 @@
 
 **Apply Unslop’s fixes before Codex writes the first draft.**
 
+**Pre-Slop is free.** No, I don’t have a crypto coin under this name or any other name. There are no premium features. No BS. If someone asks you to buy a Pre-Slop coin or pay to unlock features, it’s a scam. It’s just free.
+
 Pre-Slop is an independent Codex plugin built on [Unslop Anything](https://github.com/erkamyaman/unslop-anything) by Erkam Yaman ([@erkamyaman](https://github.com/erkamyaman)). Unslop supplies the detector, suggested fixes, platform guides and scoring rubric. Pre-Slop turns those fixes into decisions a coding agent can make **before it generates a screen, component or line of copy**.
 
 Give Pre-Slop the paths you plan to edit, even if the files don’t exist yet. It selects relevant rules for the stack. The agent uses them to plan the interaction, checks proposed changes as it builds, then reviews the first working interface and the final result separately. For websites, the plan also covers loading speed, lossless images with transparency, accessibility and search visibility.
@@ -51,6 +53,21 @@ Review the [hook definitions](hooks/hooks.json) and their scripts. Approve the h
 > Use Pre-Slop to build the checkout form. Plan for slow requests, invalid addresses and keyboard input before writing. Score the first working version and the final version separately.
 
 If you already have the repository locally, replace the first command with `codex plugin marketplace add "$PWD"` from its root. To load only the [skill](skills/pre-slop/SKILL.md), install the entire `skills/pre-slop` directory in a supported skills directory. This leaves the local plugin hooks out.
+
+## Set up checks before the first build
+
+Pre-Slop 1.5.0 tells coding agents to install the checks as soon as a new project has a scaffold. The installer works before the first page exists. To run it yourself, open the **new project’s root** and point the command at your trusted Pre-Slop checkout.
+
+```sh
+SETUP=/path/to/pre-slop/skills/pre-slop/scripts/bootstrap.py
+python3 "$SETUP" --github
+python3 "$SETUP" --github --apply
+npm run build
+```
+
+The first Python command previews the changes. The second installs them. Omit `--github` outside GitHub. For plain HTML add `--static` to both installer commands, put your page in `dist/index.html` and publish only `build/`. If your framework writes somewhere other than `dist/`, see the [setup options](skills/pre-slop/references/deployment.md).
+
+The checked build scans the source, runs the compiler or copies the static files, and scans the output. Publish only after a successful build. Direct uploads can bypass this process. A scheduled recovery service is separate from this plugin.
 
 ## Try it from a checkout
 
@@ -105,7 +122,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the test suite and update process. Or
 
 ## Check each deployment
 
-Pre-Slop 1.4.0 includes a [deployment check and project installer](skills/pre-slop/references/deployment.md). From the candidate project root, run `node /path/to/pre-slop/skills/pre-slop/scripts/deploy.cjs -- npm run deploy` to check the source before starting that command. Check the built UI before upload too. The installer can add project instructions, a GitHub workflow and npm checks. Direct uploads outside these paths still require a separate check.
+Pre-Slop includes a [deployment check and project installer](skills/pre-slop/references/deployment.md). From the candidate project root, run `node /path/to/pre-slop/skills/pre-slop/scripts/deploy.cjs -- npm run deploy` to check the source before starting that command. Check the built UI before upload too. The installer can add project instructions, a GitHub workflow and npm checks. Direct uploads outside these paths still require a separate check.
 
 ## With gratitude
 
