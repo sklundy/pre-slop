@@ -1,6 +1,6 @@
 # Third-party notices
 
-Pre-Slop is an independent project. It depends on [Unslop Anything](https://github.com/erkamyaman/unslop-anything) by Erkam Yaman, copyright 2026 Erkam Yaman, under the [MIT license, reproduced in full](skills/pre-slop/scripts/LICENSE-unslop.txt).
+Pre-Slop is an independent project. It depends on [Unslop Anything](https://github.com/erkamyaman/unslop-anything) by Erkam Yaman ([@erkamyaman](https://github.com/erkamyaman)), copyright 2026 Erkam Yaman, under the [MIT license, reproduced in full](skills/pre-slop/scripts/LICENSE-unslop.txt).
 
 The [dependency manifest](skills/pre-slop/references/dependency.md) records the upstream release, Git commit, source paths and SHA-256 digests.
 

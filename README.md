@@ -2,9 +2,30 @@
 
 **Apply Unslop’s fixes before Codex writes the first draft.**
 
-Pre-Slop is an independent Codex plugin built on [Unslop Anything](https://github.com/erkamyaman/unslop-anything) by Erkam Yaman. Give it the paths you intend to edit and it can suggest the relevant design choices before those files exist. It checks proposed edits and compares the first working interface with the finished version.
+Pre-Slop is an independent Codex plugin built on [Unslop Anything](https://github.com/erkamyaman/unslop-anything) by Erkam Yaman ([@erkamyaman](https://github.com/erkamyaman)). Unslop supplies the detector, suggested fixes, platform guides and scoring rubric. Pre-Slop turns those fixes into decisions a coding agent can make **before it generates a screen, component or line of copy**.
+
+Give Pre-Slop the paths you plan to edit, even if the files don’t exist yet. It selects relevant rules for the stack. The agent uses them to plan the interaction, checks proposed changes as it builds, then reviews the first working interface and the final result separately. For websites, the plan also covers loading speed, lossless images with transparency, accessibility and search visibility.
 
 For example, if a checkout form needs an email address, start with a visible label, a native email input, a useful error message and a way to retry without losing the address. Check that path by keyboard on the first working build. Then repeat the review after the last change.
+
+## Give this to your coding agent
+
+Start a task with this prompt, then describe what to build.
+
+```text
+Use Pre-Slop before the first edit. Follow the instructions at
+https://github.com/sklundy/pre-slop/blob/main/AGENT-INSTRUCTIONS.md
+Read the project’s Unslop chart, pinned rules and platform guidance where
+available. For each likely finding, decide what to write instead and how
+to test it. Plan failure and recovery now. Aim for 24/24 on the first
+working build. Check each component as you write it. Record the first
+score before fixes, rerun the full review at the end and report both
+scores with evidence and any gaps.
+```
+
+For every task in a project, append the [complete instructions](AGENT-INSTRUCTIONS.md) to its [Codex `AGENTS.md`](https://developers.openai.com/codex/guides/agents-md/), [Claude Code `CLAUDE.md`](https://code.claude.com/docs/en/memory) or equivalent project rules. Keep existing instructions. You can also paste the full text into the first message of a session.
+
+The complete instructions work as a manual checklist without the plugin. They include the six scoring criteria, web performance targets, image verification, accessibility and SEO. [Install the plugin](#install-in-codex) for rule selection and automated checks in Codex.
 
 ## How Pre-Slop uses Unslop Anything
 
