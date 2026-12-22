@@ -105,7 +105,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the test suite and update process. Or
 
 ## With gratitude
 
-My heartfelt thanks to [Erkam Yaman](https://github.com/erkamyaman) for creating [Unslop Anything](https://github.com/erkamyaman/unslop-anything) and sharing it so generously. His work got me thinking about how to bring that same care to the very first draft. That’s how Pre-Slop began.
+My heartfelt thanks to [Erkam Yaman](https://github.com/erkamyaman) for creating [Unslop Anything](https://github.com/erkamyaman/unslop-anything) and sharing it so generously. His work got me thinking about how to bring that same care to the very first draft. That’s how Pre-Slop began.... let's see how it goes!
 
 To my friend Zachary, thank you for introducing me to Erkam’s work. I’m so glad you did.
 
