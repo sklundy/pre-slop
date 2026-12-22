@@ -8,7 +8,7 @@ Apply this workflow to the requested scope. Preserve the product's conventions, 
 
 ## Before every deployment
 
-Run the [deployment check](references/deployment.md) before building for deployment and before publishing any website, app, storefront or UI artifact, even on retries and tasks without edits. Include Sites, Cloudflare, Railway, Shopify and direct uploads. Use the bundled scripts when a project has no installation. Stop if a required check fails, is missing or cannot verify the candidate. Never reuse a pass after a change. Report actual coverage and any unchecked paths. This does not authorize publishing.
+Run the [deployment check](references/deployment.md) before building for deployment and before publishing any website, app, storefront or UI artifact, even on retries and tasks without edits. Check every release path, including automated builds, dashboard publishing and direct uploads. Use the bundled scripts when a project has no installation. Stop if a required check fails, is missing or cannot verify the candidate. Never reuse a pass after a change. Report actual coverage and any unchecked paths. This does not authorize publishing.
 
 ## Before the first edit
 
