@@ -102,3 +102,11 @@ See [web checks](skills/pre-slop/references/web.md) and [optional tools](skills/
 ## Contributing and license
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the test suite and update process. Original Pre-Slop code is [MIT licensed](LICENSE). The bundled upstream files retain [Erkam Yaman's MIT license](skills/pre-slop/scripts/LICENSE-unslop.txt).
+
+## With gratitude
+
+My heartfelt thanks to [Erkam Yaman](https://github.com/erkamyaman) for creating [Unslop Anything](https://github.com/erkamyaman/unslop-anything) and sharing it so generously. His work got me thinking about how to bring that same care to the very first draft. That’s how Pre-Slop began.
+
+To my friend Zachary, thank you for introducing me to Erkam’s work. I’m so glad you did.
+
+To everyone who finds their way here, I hope Pre-Slop helps you build something you’re proud of. Wishing you all the best.
