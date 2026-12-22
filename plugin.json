@@ -1,0 +1,28 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "author": {
+    "name": "sklundy",
+    "url": "https://github.com/sklundy"
+  },
+  "description": "Prevent UI problems from the first edit. Pre-Slop uses Unslop Anything to plan, check patches and review the working interface.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "capabilities": [],
+        "category": "Developer Tools",
+        "composerIcon": "./assets/check.svg",
+        "defaultPrompt": "Apply Pre-Slop before writing the interface. Review the first working version and verify the finished result.",
+        "developerName": "sklundy",
+        "displayName": "Pre-Slop",
+        "logo": "./assets/check.svg",
+        "longDescription": "Use the six Unslop criteria to plan, build and review interfaces. Measure first and final quality separately. Check accessibility, web performance, SEO and lossless image fidelity throughout development.",
+        "shortDescription": "Prevent Slop Before It Happens"
+      }
+    }
+  },
+  "name": "pre-slop",
+  "version": "1.3.0",
+  "repository": "https://github.com/sklundy/pre-slop",
+  "homepage": "https://github.com/sklundy/pre-slop",
+  "license": "MIT"
+}

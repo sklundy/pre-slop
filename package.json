@@ -1,0 +1,18 @@
+{
+  "name": "pre-slop",
+  "version": "1.3.0",
+  "private": true,
+  "description": "Prevention-first UI checks for Codex, powered by Unslop Anything.",
+  "license": "MIT",
+  "repository": {"type": "git", "url": "git+https://github.com/sklundy/pre-slop.git"},
+  "engines": {"node": ">=22.15"},
+  "scripts": {
+    "verify": "python3 -B skills/pre-slop/scripts/guard.py verify",
+    "test": "npm run verify && node --test tests/*.test.cjs && python3 -B tests/guard-suite.py",
+    "upstream": "python3 skills/pre-slop/scripts/guard.py prepare"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1",
+    "@openai/codex": "0.179.0"
+  }
+}

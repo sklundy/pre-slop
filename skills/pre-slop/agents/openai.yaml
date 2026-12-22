@@ -1,0 +1,6 @@
+interface:
+  display_name: Pre-Slop
+  short_description: Plan UI quality up front and verify the first build and final result
+  default_prompt: Apply $pre-slop before the first UI edit and verify the rendered result.
+policy:
+  allow_implicit_invocation: true

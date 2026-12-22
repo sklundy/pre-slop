@@ -1,0 +1,5 @@
+* text=auto eol=lf
+# Upstream files are checked byte for byte against the release.
+skills/pre-slop/references/unslop/** -text
+skills/pre-slop/scripts/detect.cjs -text
+skills/pre-slop/scripts/LICENSE-unslop.txt -text
