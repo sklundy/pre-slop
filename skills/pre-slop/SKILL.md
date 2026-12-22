@@ -1,10 +1,14 @@
 ---
 name: pre-slop
-description: Use before designing, building, modifying or reviewing any website, storefront, app, screen, UI component, layout or user interaction. Turn Unslop repairs into first-draft choices before generating code, aim for 24/24 on the first working build, and recheck the finished result. Includes web performance, lossless transparent images, accessibility and SEO.
+description: Use before every deployment, publication of code, release, redeploy, or site upload, including build-only tasks. Use before designing, building, modifying or reviewing any website, storefront, app, screen, UI component, layout or user interaction. Turn Unslop repairs into first-draft choices before generating code, aim for 24/24 on the first working build, and recheck the finished result. Includes web performance, lossless transparent images, accessibility and SEO.
 ---
 # Pre-Slop
 
 Apply this workflow to the requested scope. Preserve the product's conventions, real content, chart and accepted exceptions. A review request alone authorizes assessment only.
+
+## Before every deployment
+
+Run the [deployment check](references/deployment.md) before building for deployment and before publishing any website, app, storefront or UI artifact, even on retries and tasks without edits. Include Sites, Cloudflare, Railway, Shopify and direct uploads. Use the bundled scripts when a project has no installation. Stop if a required check fails, is missing or cannot verify the candidate. Never reuse a pass after a change. Report actual coverage and any unchecked paths. This does not authorize publishing.
 
 ## Before the first edit
 
