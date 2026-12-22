@@ -10,7 +10,7 @@ The scan blocks all detected missing image alternatives, disabled zoom and lazy/
 
 ## Install before the first build
 
-Run `python3 /path/to/pre-slop/skills/pre-slop/scripts/bootstrap.py` in the project root to preview. Add `--apply` to write files. Repeat the same options on both invocations.
+Run `python3 /path/to/pre-slop/skills/pre-slop/scripts/bootstrap.py` in the project root to preview. Use the complete installer directory from one release. If an error names a missing `deploy.cjs` or `detect.cjs`, check that the other scripts are still beside `bootstrap.py`. Add `--apply` to write files. Repeat the same options on both invocations.
 
 - `--static` uses dist/index.html by default and creates build/ after both checks pass. A recognized static hosting manifest supplies the input directory and switches to build/ automatically. For other hosts set the publish directory yourself.
 - For an existing npm build, the installer moves the compiler command to pre-slop:compile. The build wrapper checks the source and the generated directory. Use `--output` with dist, dist/client, out, build or .output/public. Keep the actual output outside the authored source tree where possible. Review postbuild scripts that modify output and check the finished package again.
@@ -18,6 +18,24 @@ Run `python3 /path/to/pre-slop/skills/pre-slop/scripts/bootstrap.py` in the proj
 - A custom profile installs the detector and instructions. Connect its checks to the actual build and upload commands before publishing.
 
 Keep .pre-slop outside the served files. A successful build records .pre-slop/receipt.json. An empty project can receive the installer but cannot pass its build. On failure, inspect any old output and rejected files before retrying. The installer refuses conflicting managed files. It does not monitor accounts or guarantee that every agent will invoke it.
+
+## Check the output directory
+
+Compare the preview’s `output` with the directory your compiler writes. On the first framework setup, `--output out` selects `out/`. Once installed, the saved profile in `.pre-slop/build.json` takes precedence. Passing another `--output` value does not migrate the profile. If they differ, stop and review the project’s build configuration before proceeding.
+
+A `postbuild` step can change files after the wrapper writes its receipt. For a project with `dist/` output, run the following from the project root after the last step that writes files.
+
+```sh
+(
+  gate="$PWD/.pre-slop"
+  cd dist &&
+  node "$gate/deploy.cjs"
+)
+```
+
+Replace `dist` with your output directory. Check for `pass` and a nonzero file count. Keep this result with the exact finished files. If the output changed after the checked build, move the finishing step into compilation and rebuild so the receipt covers those changes. Stop on any failure.
+
+If the source check names an old generated file such as `dist/index.html`, the build can stop before compilation. Preserve the failed copy for inspection. Fix the source and the step that produced the file. Rebuild in a clean copy of the corrected project with the same checks installed and no old output. Confirm the new receipt matches the finished files. Keep the output directory in scope.
 
 ## Add source checks to an existing project
 

@@ -2,7 +2,15 @@
 
 Treat each applicable Unslop remedy as an instruction for the first draft. Imagine the review finding before choosing markup, copy, controls or styling. Choose the compliant version now. Preserve project-specific decisions and the user's actual design. Do not add a feature merely to satisfy a rule.
 
-Read the rows for the work at hand. The last column connects each decision to the pinned upstream detector. Use the specific upstream remedy when a decision is unclear.
+Start with the [registration example](#example) or choose the area you’re working on in the table. The last column lists detector rule names. For example, the Motion row names the rule against animating every property. The instruction in the middle column tells you what to do instead.
+
+For a file-specific list without the wide table, [set up the guard](guard.md#start-once-per-ui-task) and run the following from the project root. Replace `src/Form.tsx` with your proposed file. Each result pairs a rule ID with the action to take.
+
+```sh
+python3 "$GUARD" plan \
+  --platform web \
+  --files src/Form.tsx
+```
 
 | Area | First-draft decisions | Unslop rule IDs |
 | --- | --- | --- |
