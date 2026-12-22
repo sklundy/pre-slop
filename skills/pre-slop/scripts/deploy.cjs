@@ -1,10 +1,10 @@
-// Pre-Slop 1.4.0. Run from the candidate root with Node 20+.
+// Pre-Slop 1.5.0. Run from the candidate root with Node 20+.
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
 const {createHash} = require('node:crypto');
 const {spawnSync} = require('node:child_process');
-const version = '1.4.0';
+const version = '1.5.0';
 const detector = path.join(__dirname, 'detect.cjs');
 const digest = 'a8fe4a0348f0158965a4b9e61f8bb518059568c0276417b234c03bc4c8267258';
 const skip = new Set(['.git','node_modules','.pre-slop','.venv','Pods','.gradle','.dart_tool']);

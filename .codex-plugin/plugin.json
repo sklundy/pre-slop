@@ -11,7 +11,7 @@
     "shortDescription": "Prevent Slop Before It Happens"
   },
   "name": "pre-slop",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Prevent UI problems from the first edit. Pre-Slop uses Unslop Anything to plan, check patches and review the working interface.",
   "author": {
     "name": "sklundy",
