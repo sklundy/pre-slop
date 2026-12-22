@@ -103,6 +103,10 @@ See [web checks](skills/pre-slop/references/web.md) and [optional tools](skills/
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the test suite and update process. Original Pre-Slop code is [MIT licensed](LICENSE). The bundled upstream files retain [Erkam Yaman's MIT license](skills/pre-slop/scripts/LICENSE-unslop.txt).
 
+## Check each deployment
+
+Pre-Slop 1.4.0 includes a [deployment check and project installer](skills/pre-slop/references/deployment.md). From the candidate project root, run `node /path/to/pre-slop/skills/pre-slop/scripts/deploy.cjs -- npm run deploy` to check the source before starting that command. Check the built UI before upload too. The installer can add project instructions, a GitHub workflow and npm checks. Direct uploads outside these paths still require a separate check.
+
 ## With gratitude
 
 My heartfelt thanks to [Erkam Yaman](https://github.com/erkamyaman) for creating [Unslop Anything](https://github.com/erkamyaman/unslop-anything) and sharing it so generously. His work got me thinking about how to bring that same care to the very first draft. That’s how Pre-Slop began.... let's see how it goes!
