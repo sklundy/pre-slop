@@ -48,12 +48,56 @@ function findings(d, source, file, ignoreRules) {
   const out = d.scanSource(source, file, {kind, ignoreRules});
   if (!['web','js'].includes(stack)) return out;
   const code = d.blankComments(d.blankTemplateComments(source, file), d.stackForFile(file));
-  for (const [tag] of code.matchAll(/<(?:img|Image)\b[^<>]*>/gi)) {
-    if (/\sloading\s*=\s*["']lazy["']/i.test(tag) &&
-        /\sfetchpriority\s*=\s*["']high["']/i.test(tag)) {
-      out.push({rule:'lazy-high', fix:'Load the LCP image eagerly or remove high priority from offscreen media.'});
+  // TIMESTAMP START 2026-12-23T20:05:45-05:00 | REVISION R000020
+  const openRe=/<(?:img|Image)\b/gi;
+  const attrRe=/^\s*(loading|fetchpriority)\s*=\s*(?:"(lazy|high)"|'(lazy|high)'|\{\s*(?:"(lazy|high)"|'(lazy|high)'|\x60(lazy|high)\x60)\s*\})/i;
+  for(let m; (m=openRe.exec(code));) {
+    let i=m.index+m[0].length, depth=0, quote='', limit=Math.min(code.length,m.index+4096);
+    let lazy=false, high=false, closed=false, boundary=false;
+    const templates=[];
+    while(i<limit) {
+      const ch=code[i];
+      if(!quote && depth===0 && (boundary || /\s/.test(ch))){
+        const attr=code.slice(i,limit).match(attrRe);
+        if(attr){const name=attr[1].toLowerCase(),value=attr.slice(2).find(Boolean)?.toLowerCase();if(name==='loading'&&value==='lazy')lazy=true;if(name==='fetchpriority'&&value==='high')high=true;}
+      }
+      boundary=false;
+      if(quote) {
+        if(ch==='\\'){i+=2;continue;}
+        if(quote==='\x60' && ch==='$' && code[i+1]==='{'){
+          templates.push(depth);depth++;quote='';i+=2;continue;
+        }
+        if(ch===quote){quote='';boundary=depth===0;}
+      }else if(ch==='"'||ch==="'"||ch==='\x60'){
+        quote=ch;
+      }else if(depth>0 && ch==='/' && /(?:=>|[=(,:;!?&|{\[]|(?<![\w$])(?:return|throw|case))\s*$/.test(code.slice(m.index,i)) && !/\.\s*(?:return|throw|case)\s*$/.test(code.slice(m.index,i))){
+        let j=i+1,inClass=false,finished=false;
+        for(;j<limit;j++){
+          const c=code[j];
+          if(c==='\\'){j++;continue;}
+          if(c==='\n'||c==='\r')break;
+          if(c==='[')inClass=true;
+          else if(c===']')inClass=false;
+          else if(c==='/'&&!inClass){finished=true;break;}
+        }
+        if(!finished)throw Error('Unverified regular expression in image tag; inspect full tag.');
+        i=j+1;continue;
+      }else if(ch==='{'){
+        depth++;
+      }else if(ch==='}'&&depth>0){
+        depth--;
+        if(templates.length&&templates[templates.length-1]===depth){templates.pop();quote='\x60';}
+        else boundary=depth===0;
+      }else if(ch==='>'&&depth===0){
+        i++;closed=true;break;
+      }
+      i++;
     }
+    if(!closed && limit<code.length)throw Error('Image tag exceeds bounded review window; inspect full tag.');
+    const tag=code.slice(m.index,i);
+    if(lazy&&high){out.push({rule:'lazy-high', snippet:tag, fix:'Load the LCP image eagerly or remove high priority from offscreen media.'});}
   }
+  // TIMESTAMP END 2026-12-23T20:05:45-05:00 | REVISION R000020
   if (/<a\s[^<>]*?\bhref\s*=\s*["']\s*javascript:/i.test(code)) {
     out.push({rule:'script-link', fix:'Use a real URL for navigation or a button for an action.'});
   }
@@ -80,18 +124,25 @@ function inspect(event) {
     }
     const config = d.loadConfig(path.dirname(full));
     if (d.ignoredPath(full, config)) continue;
+    // TIMESTAMP START 2026-12-23T19:27:10-05:00 | REVISION R000016
     const prior = new Map();
     for (const f of findings(d, before, file, config.ignoreRules)) {
-      prior.set(f.rule, (prior.get(f.rule) || 0) + 1);
+      const key = JSON.stringify([f.rule, f.snippet ?? '']);
+      prior.set(key, (prior.get(key) || 0) + 1);
     }
     for (const f of findings(d, after, file, config.ignoreRules)) {
-      if (prior.get(f.rule)) {
-        prior.set(f.rule, prior.get(f.rule) - 1);
+      const key = JSON.stringify([f.rule, f.snippet ?? '']);
+      if (prior.get(key)) {
+        prior.set(key, prior.get(key) - 1);
         continue;
       }
       const list = block.has(f.rule) && !config.ignoreRules.includes(f.rule) ? errors : notes;
       list.add(JSON.stringify(file) + ' [' + f.rule + '] ' + f.fix);
     }
+    if (/<(?:img|Image|meta)\b(?![^>]*>)/i.test(after)) {
+      notes.add(JSON.stringify(file) + ' Incomplete or multiline tag in hunk; review full file after edit.');
+    }
+    // TIMESTAMP END 2026-12-23T19:27:10-05:00 | REVISION R000016
   }
   if (errors.size) return {permissionDecision:'deny', permissionDecisionReason:
     'Revise the proposed edit and retry. ' + [...errors].slice(0,6).join('\n')};
