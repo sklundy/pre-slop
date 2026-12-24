@@ -28,8 +28,23 @@ module.exports = async function pageCheck(page, {publicPage=false}={}) {
     warn(Number(!document.documentElement.lang.trim()),'missing-language');
     warn(Number(!document.title.trim()),'missing-title');
     warn(Number(document.documentElement.scrollWidth > innerWidth + 1),'horizontal-overflow');
-    warn(all('button').filter(b => !(b.innerText.trim() || b.getAttribute('aria-label')?.trim() ||
-      b.getAttribute('aria-labelledby') || b.querySelector('img[alt],svg title') || b.title)).length,'review-button-name');
+// TIMESTAMP START 2026-12-23T19:27:11-05:00 | REVISION R000018
+    const hasText = el => Boolean(el && (el.textContent || '').trim());
+    const hasLabelledBy = el => {
+      const ids = (el.getAttribute('aria-labelledby') || '').trim().split(/\s+/).filter(Boolean);
+      return ids.some(id => hasText(document.getElementById(id)));
+    };
+    const hasButtonName = b => {
+      if ((b.innerText || '').trim()) return true;
+      if ((b.getAttribute('aria-label') || '').trim()) return true;
+      if (hasLabelledBy(b)) return true;
+      if (Array.from(b.querySelectorAll('img[alt]')).some(img => (img.getAttribute('alt') || '').trim())) return true;
+      if (Array.from(b.querySelectorAll('svg title')).some(hasText)) return true;
+      if ((b.title || '').trim()) return true;
+      return false;
+    };
+    warn(all('button').filter(b => !hasButtonName(b)).length,'review-button-name');
+// TIMESTAMP END 2026-12-23T19:27:11-05:00 | REVISION R000018
     warn(all('input:not([type=hidden],[type=submit],[type=reset],[type=button],[type=image]),select,textarea')
       .filter(c => !c.labels?.length && !c.getAttribute('aria-label')?.trim() &&
         !c.getAttribute('aria-labelledby') && !c.title).length,'review-field-label');

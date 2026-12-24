@@ -29,6 +29,10 @@ for (const [name, text, file, rule] of [
   ['missing alt', '<img src="rose.png">', 'home.html', 'img-no-alt'],
   ['zoom locked', '<meta name="viewport" content="user-scalable=no">', 'index.html', 'zoom-disabled'],
   ['lazy priority mismatch', '<img loading="lazy"\nalt="Rose" fetchPriority="high" src={rose}/>', 'App.tsx', 'lazy-high'],
+  // TIMESTAMP START 2026-12-23T19:27:10-05:00 | REVISION R000016
+  ['lazy priority braced JSX', '<img alt="Rose" loading={"lazy"} fetchPriority={"high"} src={rose}/>', 'App.tsx', 'lazy-high'],
+  ['lazy priority arrow attr', '<img alt="Rose" onClick={() => log()} loading="lazy" fetchPriority="high" src={rose}/>', 'App.tsx', 'lazy-high'],
+  // TIMESTAMP END 2026-12-23T19:27:10-05:00 | REVISION R000016
   ['second file in one patch', null, null, 'img-no-alt']
 ]) {
   test(name, () => {
@@ -98,3 +102,60 @@ test('multi-hunk and multiple file coverage',()=>{
   const h=check('*** Update File: home.html\n@@\n-hello\n+world\n@@\n+<img src="hero.png">');
   assert.equal(h.permissionDecision,'deny');
 });
+// TIMESTAMP START 2026-12-23T19:27:10-05:00 | REVISION R000016
+test('different old and new missing alt in same hunk does not silently pass',()=>{
+  const h=check('*** Update File: home.html\n@@\n-<img src="old.png">\n+<img src="new.png">');
+  assert.equal(h.permissionDecision,'deny');
+  assert.match(h.permissionDecisionReason,/\[img-no-alt\]/);
+});
+test('incomplete multiline tag in hunk emits review note',()=>{
+    // TIMESTAMP START 2026-12-23T19:58:11-05:00 | REVISION R000019
+  const h=check('*** Update File: home.html\n@@\n+<img alt="Rose" src="hero.png"');
+  assert.match(h.additionalContext || h.permissionDecisionReason,/Incomplete or multiline tag|\[img-no-alt\]/);
+  // TIMESTAMP END 2026-12-23T19:58:11-05:00 | REVISION R000019
+});
+// TIMESTAMP END 2026-12-23T19:27:10-05:00 | REVISION R000016
+// TIMESTAMP START 2026-12-23T19:27:11-05:00 | REVISION R000018
+const lifecycleScript = path.join(__dirname, '../skills/pre-slop/scripts/lifecycle.cjs');
+test('lifecycle reports structured diagnostic on malformed stdin JSON',()=>{
+  const p = spawnSync(process.execPath, [lifecycleScript], {input:'{not valid json',encoding:'utf8',timeout:10000});
+  assert.equal(p.status, 1);
+  assert.equal(p.stdout, '');
+  const diag = JSON.parse(p.stderr);
+  assert.equal(diag.error, 'invalid-stdin-json');
+  assert(!/SyntaxError|at JSON\.parse/.test(p.stderr));
+});
+test('lifecycle reports structured diagnostic on non-object stdin JSON',()=>{
+  const p = spawnSync(process.execPath, [lifecycleScript], {input:'null',encoding:'utf8',timeout:10000});
+  assert.equal(p.status, 1);
+  assert.equal(p.stdout, '');
+  const diag = JSON.parse(p.stderr);
+  assert.equal(diag.error, 'invalid-stdin-event');
+});
+test('lifecycle preserves normal hook output on valid stdin JSON',()=>{
+  const input = JSON.stringify({hook_event_name:'UserPromptSubmit',cwd:work,prompt:'Build a login form.'});
+  const p = spawnSync(process.execPath, [lifecycleScript], {input,encoding:'utf8',timeout:10000});
+  assert.equal(p.status, 0, p.stderr);
+  const out = JSON.parse(p.stdout).hookSpecificOutput;
+  assert.equal(out.hookEventName, 'UserPromptSubmit');
+  assert.match(out.additionalContext, /before the first edit/);
+});
+// TIMESTAMP END 2026-12-23T19:27:11-05:00 | REVISION R000018
+
+ // TIMESTAMP START 2026-12-23T19:58:11-05:00 | REVISION R000019
+test('quoted alt text is not mistaken for image attributes',()=>{
+  const h=check(add(`<img alt="contains loading='lazy' fetchpriority='high' as text" src="rose.png" />`,'view.tsx'));
+  assert.notEqual(h.permissionDecision,'deny');
+});
+test('oversize image tag cannot silently pass',()=>{
+  const h=check(add('<img alt="'+'x'.repeat(4200)+'" loading="lazy" fetchPriority="high" />','view.tsx'));
+  assert.equal(h.permissionDecision,'deny');
+  assert.match(h.permissionDecisionReason,/bounded review window/);
+});
+ // TIMESTAMP END 2026-12-23T19:58:11-05:00 | REVISION R000019
+
+// TIMESTAMP START 2026-12-23T20:05:45-05:00 | REVISION R000020
+for(const [name,tag,file] of [["regex", "<img alt=\"Rose\" onChange={e => /['\"}]/.test(e.target.value)} loading={\"lazy\"} fetchPriority={\"high\"}/>", "view.tsx"], ["adjacent", "<img alt=\"\"loading=\"lazy\"fetchpriority=\"high\">", "view.html"], ["property division", "<img alt=\"Rose\" width={obj?.return / 2} loading={\"lazy\"} fetchPriority={\"high\"}/>", "view.tsx"], ["nested template", "<img alt=\"Rose\" className={`a-${cond ? `b-${\"}\"}` : \"b\"}`} loading={\"lazy\"} fetchPriority={\"high\"}/>", "view.tsx"]]){
+  test('focused review: '+name,()=>{const h=check(add(tag,file));assert.equal(h.permissionDecision,'deny');assert.match(h.permissionDecisionReason,/\[lazy-high\]/);});
+}
+// TIMESTAMP END 2026-12-23T20:05:45-05:00 | REVISION R000020

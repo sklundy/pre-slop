@@ -64,6 +64,31 @@ class GateTests(unittest.TestCase):
     def test_priority(self):
         self.send(add('<img alt="Rose" loading="lazy" fetchPriority="high" src={rose} />','view.tsx'),2)
 
+    # TIMESTAMP START 2026-12-23T19:27:10-05:00 | REVISION R000016
+    # TIMESTAMP START 2026-12-23T20:05:45-05:00 | REVISION R000020
+    def test_focused_regex_adjacent_and_template(self):
+        for name,tag,file in [['regex', '<img alt="Rose" onChange={e => /[\'"}]/.test(e.target.value)} loading={"lazy"} fetchPriority={"high"}/>', 'view.tsx'], ['adjacent', '<img alt=""loading="lazy"fetchpriority="high">', 'view.html'], ['property division', '<img alt="Rose" width={obj?.return / 2} loading={"lazy"} fetchPriority={"high"}/>', 'view.tsx'], ['nested template', '<img alt="Rose" className={`a-${cond ? `b-${"}"}` : "b"}`} loading={"lazy"} fetchPriority={"high"}/>', 'view.tsx']]:
+            with self.subTest(name=name):
+                self.send(add(tag,file),2,'check')
+    # TIMESTAMP END 2026-12-23T20:05:45-05:00 | REVISION R000020
+    def test_priority_braced_jsx(self):
+        self.send(add('<img alt="Rose" loading={"lazy"} fetchPriority={"high"} src={rose} />','view.tsx'),2)
+
+    def test_priority_arrow_attr(self):
+        self.send(add('<img alt="Rose" onClick={() => log()} loading="lazy" fetchPriority="high" src={rose} />','view.tsx'),2)
+
+    def test_priority_benign_jsx(self):
+        self.send(add('<img alt="Rose" onClick={() => log()} fetchPriority={"high"} src={rose} />','view.tsx'),0,'check')
+    # TIMESTAMP END 2026-12-23T19:27:10-05:00 | REVISION R000016
+
+    # TIMESTAMP START 2026-12-23T19:58:11-05:00 | REVISION R000019
+    def test_quoted_alt_is_not_attributes(self):
+        self.send(add('<img alt="contains loading=\'lazy\' fetchpriority=\'high\' as text" src="rose.png" />','view.tsx'),0,'check')
+
+    def test_long_tag_fails_closed(self):
+        self.send(add('<img alt="'+'x'*4200+'" loading="lazy" fetchPriority="high" />','view.tsx'),1,'check')
+    # TIMESTAMP END 2026-12-23T19:58:11-05:00 | REVISION R000019
+
     def test_zoom(self):
         self.send(add('<meta name="viewport" content="user-scalable=no">'),2)
 
