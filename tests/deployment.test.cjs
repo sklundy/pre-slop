@@ -17,6 +17,29 @@ test('deployment checks run before command and fail closed',t=>{
     fs.writeFileSync(file('index.html'),html);
     assert.equal(run(),2,html);
   }
+  // TIMESTAMP START 2026-12-23T19:27:10-05:00 | REVISION R000016
+  fs.unlinkSync(file('index.html'));
+  for(const jsx of [
+    '<img alt="Rose" loading={"lazy"} fetchPriority={"high"} src={rose} />',
+    '<img alt="Rose" onClick={() => log()} loading="lazy" fetchPriority="high" src={rose} />',
+    '<img alt="Rose" onClick={() => log()} loading={`lazy`} fetchPriority={`high`} src={rose} />'
+  ]){
+    fs.writeFileSync(file('App.tsx'),jsx);
+    assert.equal(run(),2,jsx);
+  }
+  // TIMESTAMP START 2026-12-23T19:58:11-05:00 | REVISION R000019
+  fs.writeFileSync(file('App.tsx'),`<img alt="contains loading='lazy' fetchpriority='high' as text" src="rose.png" />`);
+  assert.equal(run(),9,'attribute-like text inside quoted alt is not an actual attribute');
+  fs.writeFileSync(file('App.tsx'),'<img alt="'+ 'x'.repeat(4200)+'" loading="lazy" fetchPriority="high" />');
+  assert.equal(run(),1,'long tag must fail closed, not silently pass');
+  // TIMESTAMP END 2026-12-23T19:58:11-05:00 | REVISION R000019
+  // TIMESTAMP START 2026-12-23T20:05:45-05:00 | REVISION R000020
+  fs.unlinkSync(file('App.tsx'));
+  for(const [name,tag,filename] of [["regex", "<img alt=\"Rose\" onChange={e => /['\"}]/.test(e.target.value)} loading={\"lazy\"} fetchPriority={\"high\"}/>", "view.tsx"], ["adjacent", "<img alt=\"\"loading=\"lazy\"fetchpriority=\"high\">", "view.html"], ["property division", "<img alt=\"Rose\" width={obj?.return / 2} loading={\"lazy\"} fetchPriority={\"high\"}/>", "view.tsx"], ["nested template", "<img alt=\"Rose\" className={`a-${cond ? `b-${\"}\"}` : \"b\"}`} loading={\"lazy\"} fetchPriority={\"high\"}/>", "view.tsx"]]){fs.writeFileSync(file(filename),tag);assert.equal(run(),2,name);fs.unlinkSync(file(filename));}
+  fs.writeFileSync(file('App.tsx'),'<main>test</main>');
+  // TIMESTAMP END 2026-12-23T20:05:45-05:00 | REVISION R000020
+  fs.unlinkSync(file('App.tsx'));
+  // TIMESTAMP END 2026-12-23T19:27:10-05:00 | REVISION R000016
   fs.writeFileSync(file('index.html'),'<img alt="Tree" src="a">');
   assert.equal(run(),9);
   assert.equal(run(gate,'process.exit(0)'),0);

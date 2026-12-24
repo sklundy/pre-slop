@@ -47,3 +47,31 @@ test('icon in both themes',async()=>{
  assert((await p.screenshot()).length>1000);
  await p.close();
 });
+// TIMESTAMP START 2026-12-23T19:27:11-05:00 | REVISION R000018
+test('empty alt, whitespace title, and broken aria-labelledby do not name buttons',async()=>{
+ const html='<!doctype html><html lang="en"><head><title>Buttons</title><link rel="canonical" href="https://example.test/"></head><body><h1>Buttons</h1>'
+  +'<button><img src="x.png" alt=""></button>'
+  +'<button><img src="x.png" alt="   "></button>'
+  +'<button title="   "></button>'
+  +'<button><svg><title>   </title></svg></button>'
+  +'<button aria-labelledby="missing-id"></button>'
+  +'<button aria-labelledby="empty-id"></button><span id="empty-id">   </span>'
+  +'</body></html>';
+ const result=await render(html);
+ const issue=result.issues.find(x=>x.issue==='review-button-name');
+ assert(issue,'expected review-button-name');
+ assert.equal(issue.count,6);
+});
+test('legitimate accessible button names pass',async()=>{
+ const html='<!doctype html><html lang="en"><head><title>Buttons</title><link rel="canonical" href="https://example.test/"></head><body><h1>Buttons</h1>'
+  +'<button>Save</button>'
+  +'<button aria-label="Close"></button>'
+  +'<button aria-labelledby="lbl-open"></button><span id="lbl-open">Open menu</span>'
+  +'<button><img src="x.png" alt="Search"></button>'
+  +'<button><svg><title>Settings</title></svg></button>'
+  +'<button title="Refresh"></button>'
+  +'</body></html>';
+ const result=await render(html);
+ assert.equal(result.issues.some(x=>x.issue==='review-button-name'),false);
+});
+// TIMESTAMP END 2026-12-23T19:27:11-05:00 | REVISION R000018

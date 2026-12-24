@@ -17,7 +17,9 @@ Run `python3 /path/to/pre-slop/skills/pre-slop/scripts/bootstrap.py` in the proj
 - `--github` adds a read-only Actions workflow. Protect the branch and require that check in GitHub settings to block merges.
 - A custom profile installs the detector and instructions. Connect its checks to the actual build and upload commands before publishing.
 
-Keep .pre-slop outside the served files. A successful build records .pre-slop/receipt.json. An empty project can receive the installer but cannot pass its build. On failure, inspect any old output and rejected files before retrying. The installer refuses conflicting managed files. It does not monitor accounts or guarantee that every agent will invoke it.
+<!-- TIMESTAMP START 2026-12-23T19:27:11-05:00 | REVISION R000017 -->
+Keep .pre-slop outside the served files. A successful build records .pre-slop/receipt.json. An empty project can receive the installer but cannot pass its build. On failure, inspect any old output and rejected files before retrying. When rebuilding a framework project with an existing verified output, a failed rebuild isolates the rejected candidate and archival prior receipt under `.pre-slop/rejected-*` and restores the prior output for preservation only; the active `.pre-slop/receipt.json` is never restored after failure, so the stale output must not be deployed until a clean checked build passes. If an existing output cannot be verified against a valid receipt, the build stops before compiling without claiming success. Move the stale or unverified output to a separate preservation location, fix the source, then rerun the checked build from the clean output path. If a previous build left a stale `.pre-slop/build.lock`, verify no active build process is running, preserve existing output and any `.pre-slop/verified-*` or `.pre-slop/rejected-*` directories, remove the lock directory (`rmdir .pre-slop/build.lock`), and re-run from a clean output path. Never publish a directory merely because it exists; verify its active receipt after the final write. The installer refuses conflicting managed files. It does not monitor accounts or guarantee that every agent will invoke it.
+<!-- TIMESTAMP END 2026-12-23T19:27:11-05:00 | REVISION R000017 -->
 
 ## Check the output directory
 
@@ -39,6 +41,8 @@ If the source check names an old generated file such as `dist/index.html`, the b
 
 ## Add source checks to an existing project
 
-From the target root use `python3 /path/to/skills/pre-slop/scripts/install.py --github --npm` to preview. Add `--apply` to install after checking the source. Omit --npm for non-npm projects and --github outside GitHub. Existing differing managed files require review. Keep the license with the detector. Keep .pre-slop outside publicly served files.
+<!-- TIMESTAMP START 2026-12-23T19:27:11-05:00 | REVISION R000017 -->
+From the target root use `python3 /path/to/skills/pre-slop/scripts/install.py --github --npm` to preview. Add `--apply` to install after checking the source. Omit --npm for non-npm projects and --github outside GitHub. `--npm` wraps `build`, `deploy`, `publish` and `release` as `node .pre-slop/deploy.cjs && (<command>)` so shell fallbacks cannot bypass the gate; legacy unwrapped wrappers and unrecognized custom `pre-slop` wrappers fail closed with a nonzero exit code and no writes so they can be reviewed manually. Existing differing managed files require review. Keep the license with the detector. Keep .pre-slop outside publicly served files.
+<!-- TIMESTAMP END 2026-12-23T19:27:11-05:00 | REVISION R000017 -->
 
 For GitHub require the pre-slop status on protected branches after its first successful run. In deployment workflows run the gate in the deploying job before publish. Protect workflow, detector and ignore changes with review. For external builds put the gate first in the actual build command. Independent push deployments and dashboard uploads can bypass CI. Project instructions alone cannot intercept writes.

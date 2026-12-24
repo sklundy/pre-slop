@@ -78,6 +78,9 @@ function post(event) {
 }
 
 function run(event) {
+// TIMESTAMP START 2026-12-23T19:27:11-05:00 | REVISION R000018
+  if (!event || typeof event !== 'object' || Array.isArray(event)) return;
+// TIMESTAMP END 2026-12-23T19:27:11-05:00 | REVISION R000018
   const name = event.hook_event_name;
   if (!['UserPromptSubmit','PostToolUse'].includes(name)) return;
   let message;
@@ -87,7 +90,22 @@ function run(event) {
 }
 
 if (require.main === module) {
-  const output = run(JSON.parse(fs.readFileSync(0,'utf8')));
+// TIMESTAMP START 2026-12-23T19:27:11-05:00 | REVISION R000018
+  let event;
+  try {
+    event = JSON.parse(fs.readFileSync(0,'utf8'));
+  } catch {
+    console.error(JSON.stringify({error:'invalid-stdin-json',message:'Pre-Slop lifecycle hook received malformed JSON on stdin.'}));
+    process.exitCode = 1;
+    return;
+  }
+  if (!event || typeof event !== 'object' || Array.isArray(event)) {
+    console.error(JSON.stringify({error:'invalid-stdin-event',message:'Pre-Slop lifecycle hook expected a JSON object on stdin.'}));
+    process.exitCode = 1;
+    return;
+  }
+  const output = run(event);
+// TIMESTAMP END 2026-12-23T19:27:11-05:00 | REVISION R000018
   if (output) console.log(JSON.stringify(output));
 }
 module.exports = {run};
